@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Lewar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4.5c5-2.2 8 2.2 14 0V13.5c-6 2.200-9-2.200-14 0"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7m4 11a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 4 4H6l4-4-1-6m3 10v6"/></symbol>
+    <symbol id="i-dock" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 3h5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol>
+  </svg>
+
+  <div class="ear" id="ear-left"></div>
+  <div class="ear" id="ear-right"></div>
+
+  <div id="shell" class="collapsed">
+    <div id="notch-timer"><i></i></div>
+
+    <div id="pill">
+      <div class="ring">
+        <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle id="ring-fill" cx="18" cy="18" r="15.5" pathLength="100"/></svg>
+        <span id="pill-count">0</span>
+      </div>
+      <div class="pill-text"><b id="pill-label">tasks</b><span id="pill-urgent"></span></div>
+    </div>
+
+    <div id="alert">
+      <div class="alert-row">
+        <span class="alert-icon"><svg><use id="alert-glyph" href="#i-bell"/></svg></span>
+        <div class="alert-text"><span id="alert-kicker">Deadline</span><b id="alert-title"></b></div>
+        <button class="icon" id="alert-dismiss" title="Dismiss"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div class="alert-actions">
+        <button id="alert-snooze">Snooze 10 min</button>
+        <button id="alert-done">Done</button>
+      </div>
+    </div>
+
+    <div id="panel">
+      <header id="header">
+        <div>
+          <div class="date" id="date"></div>
+          <h1 id="greeting"></h1>
+        </div>
+        <div class="actions">
+          <button class="icon" id="open-dash" title="Control Center"><svg><use href="#i-sliders"/></svg></button>
+          <button class="icon" id="pin" title="Keep open"><svg><use href="#i-pin"/></svg></button>
+          <button class="icon" id="dock-btn" title="Move widget"><svg><use href="#i-dock"/></svg></button>
+          <button class="icon" id="close" title="Minimize (Esc)"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div class="menu" id="dock-menu" hidden>
+          <button data-edge="left">Dock left</button>
+          <button data-edge="right">Dock right</button>
+          <button data-edge="top">Dock top</button>
+          <button data-edge="bottom">Dock bottom</button>
+        </div>
+      </header>
+
+      <section class="stats">
+        <div class="stat"><b id="s-open">0</b><span>Open</span></div>
+        <div class="stat urgent"><b id="s-urgent">0</b><span>Urgent</span></div>
+        <div class="stat done"><b id="s-week">0</b><span>Done this week</span></div>
+      </section>
+      <section class="week" id="week"></section>
+
+      <section id="timer">
+        <div id="timer-set">
+          <svg class="glyph"><use href="#i-timer"/></svg>
+          <span>Timer</span>
+          <button data-min="5">5</button>
+          <button data-min="15">15</button>
+          <button data-min="25">25</button>
+          <button data-min="45">45</button>
+          <input id="timer-custom" type="number" min="1" max="600" placeholder="min" title="Minutes, then Enter">
+        </div>
+        <div id="timer-run" hidden>
+          <b id="timer-left"></b>
+          <div class="track"><i id="timer-fill"></i></div>
+          <button id="timer-add" title="Add a minute">+1</button>
+          <button class="icon" id="timer-toggle"><svg><use id="timer-toggle-icon" href="#i-pause"/></svg></button>
+          <button class="icon" id="timer-cancel" title="Stop timer"><svg><use href="#i-x"/></svg></button>
+        </div>
+      </section>
+
+      <form id="add">
+        <input id="title" placeholder="Add a task…" autocomplete="off" maxlength="300">
+        <button type="button" class="icon" id="add-urgent" title="Urgent"><svg><use href="#i-flag"/></svg></button>
+        <button type="button" class="icon" id="add-remind" title="Deadline"><svg><use href="#i-bell"/></svg></button>
+        <div class="menu" id="remind-menu" hidden>
+          <button type="button" data-remind="hour">In 1 hour</button>
+          <button type="button" data-remind="evening">This evening <i>20:00</i></button>
+          <button type="button" data-remind="tomorrow">Tomorrow <i>09:00</i></button>
+          <label>Pick a time<input type="datetime-local" id="remind-custom"></label>
+          <button type="button" data-remind="none">No deadline</button>
+        </div>
+      </form>
+      <div class="remind-hint" id="remind-hint" hidden></div>
+
+      <nav class="tabs" id="tabs">
+        <button data-tab="open" class="on">To do</button>
+        <button data-tab="urgent">Urgent</button>
+        <button data-tab="done">Done</button>
+      </nav>
+
+      <ul id="list"></ul>
+      <div class="empty" id="empty"></div>
+
+      <div class="toast" id="toast" hidden><span>Task deleted</span><button id="undo">Undo</button></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

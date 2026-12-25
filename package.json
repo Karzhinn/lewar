@@ -1,0 +1,20 @@
+{
+  "name": "lewar",
+  "version": "1.0.0",
+  "description": "A tiny task, reminder and timer widget that docks to the edge of your Windows 11 screen",
+  "main": "src/main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "pack": "node scripts/pack.js",
+    "icon": "electron scripts/make-icon.js"
+  },
+  "devDependencies": {
+    "@electron/asar": "^4.3.4",
+    "electron": "37.10.3"
+  },
+  "allowScripts": {
+    "electron@37.10.3": true
+  }
+}

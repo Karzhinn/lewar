@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Lewar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <div class="brand"><img src="../../assets/logo.svg" alt=""><div><b>Lewar</b><small>Control Center</small></div></div>
+    <nav id="nav">
+      <button data-page="overview" class="on"><i class="chip c1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.500"/></svg></i>Overview</button>
+      <button data-page="activity"><i class="chip c2"><svg viewBox="0 0 24 24"><path d="M5 20v-7m7 7V5m7 15v-10"/></svg></i>Activity</button>
+      <button data-page="history"><i class="chip c3"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></i>History</button>
+      <button data-page="focus"><i class="chip c4"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V10M9.500 3h5"/></svg></i>Focus</button>
+      <button data-page="appearance"><i class="chip c5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17"/></svg></i>Appearance</button>
+      <button data-page="widget"><i class="chip c6"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></i>Widget</button>
+      <button data-page="general"><i class="chip c7"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.600 5.600l2.100 2.100m8.600 8.600l2.100 2.100m0-12.800l-2.100 2.100m-8.600 8.600l-2.100 2.100"/></svg></i>General</button>
+    </nav>
+    <div class="side-foot"><span id="side-streak"></span></div>
+  </aside>
+
+  <main id="main">
+    <div class="head">
+      <div><h1 id="page-title">Overview</h1><p id="page-sub"></p></div>
+      <div class="segmented" id="range" hidden>
+        <button data-range="7">Week</button><button data-range="30" class="on">30 days</button><button data-range="90">90 days</button><button data-range="0">All</button>
+      </div>
+    </div>
+
+    <section data-view="overview">
+      <div class="grid g-hero">
+        <div class="card rings-card">
+          <svg class="rings" id="rings" viewBox="0 0 140 140"></svg>
+          <div class="ring-legend" id="ring-legend"></div>
+        </div>
+        <div class="grid g-2">
+          <div class="tile t-blue"><span>Completed all time</span><b id="s-total">0</b><small id="s-total-note"></small></div>
+          <div class="tile t-green"><span>This week</span><b id="s-week">0</b><small id="s-week-note"></small></div>
+          <div class="tile t-orange"><span>Day streak</span><b id="s-streak">0</b><small id="s-streak-note"></small></div>
+          <div class="tile t-purple"><span>On time</span><b id="s-ontime">–</b><small id="s-ontime-note"></small></div>
+        </div>
+      </div>
+      <div class="grid g-wide">
+        <div class="card"><h2>Last 14 days</h2><div id="c-recent"></div></div>
+        <div class="card"><h2>Open right now</h2><div id="c-open"></div></div>
+      </div>
+      <div class="card" id="insight-card"><h2>Insights</h2><ul class="insights" id="insights"></ul></div>
+      <div class="card"><h2>Achievements <small id="badge-count"></small></h2><div class="badges" id="badges"></div></div>
+    </section>
+
+    <section data-view="activity" hidden>
+      <div class="card"><h2>Every day, last 6 months</h2><div id="c-heat"></div></div>
+      <div class="card">
+        <h2>Tasks completed <small id="bars-note"></small></h2><div id="c-days"></div>
+        <details><summary>View as table</summary><table><thead><tr><th>Day</th><th>Completed</th></tr></thead><tbody id="rows"></tbody></table></details>
+      </div>
+      <div class="grid g-2">
+        <div class="card"><h2>By weekday</h2><div id="c-weekday"></div></div>
+        <div class="card"><h2>By hour of day</h2><div id="c-hour"></div></div>
+      </div>
+      <div class="grid g-3">
+        <div class="card"><h2>Time of day</h2><div id="c-daypart"></div></div>
+        <div class="card"><h2>Urgent or not</h2><div id="c-urgency"></div></div>
+        <div class="card"><h2>Deadlines</h2><div id="c-deadline"></div></div>
+      </div>
+      <div class="card"><h2>Running total</h2><div id="c-total"></div></div>
+    </section>
+
+    <section data-view="history" hidden>
+      <div class="grid g-4">
+        <div class="tile t-blue"><span>Finished</span><b id="h-done">0</b></div>
+        <div class="tile t-green"><span>On time</span><b id="h-ontime">0</b></div>
+        <div class="tile t-red"><span>Late</span><b id="h-late">0</b></div>
+        <div class="tile t-orange"><span>Overdue now</span><b id="h-overdue">0</b></div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="segmented small" id="filter">
+            <button data-filter="done" class="on">Finished</button><button data-filter="ontime">On time</button><button data-filter="late">Late</button><button data-filter="pending">Open deadlines</button>
+          </div>
+          <input type="search" id="search" placeholder="Search tasks">
+        </div>
+        <table class="history"><thead><tr><th>Task</th><th>Finished</th><th>Deadline</th><th>Result</th><th></th></tr></thead><tbody id="h-rows"></tbody></table>
+        <p class="empty" id="h-empty"></p>
+        <button class="plain" id="more" hidden>Show more</button>
+      </div>
+      <p class="quiet note">A task's deadline is the time you first set with the bell. Snoozing does not move it. Tasks still in the widget's Done list are removed there.</p>
+    </section>
+
+    <section data-view="focus" hidden>
+      <div class="card timer-card">
+        <div><h2>Start a focus timer</h2><p class="quiet" id="timer-state"></p></div>
+        <div class="timer-buttons" id="timer-buttons"></div>
+      </div>
+      <div class="grid g-4">
+        <div class="tile t-orange"><span>Today</span><b id="f-today">0m</b></div>
+        <div class="tile t-blue"><span>This week</span><b id="f-week">0m</b></div>
+        <div class="tile t-green"><span>All time</span><b id="f-all">0m</b></div>
+        <div class="tile t-purple"><span>Average session</span><b id="f-avg">0m</b></div>
+      </div>
+      <div class="card"><h2>Minutes per day, last 30 days</h2><div id="c-focus"></div></div>
+      <div class="grid g-2">
+        <div class="card"><h2>Sessions</h2><div id="c-sessions"></div></div>
+        <div class="card"><h2>Session length</h2><div id="c-lengths"></div></div>
+      </div>
+    </section>
+
+    <section data-view="appearance" hidden>
+      <div class="preview" aria-hidden="true">
+        <div class="notch" id="pv-notch"><i></i></div>
+        <div class="card-mock" id="pv-panel">
+          <div class="mock-line"><span class="dot urgent"></span>Reply to the client email</div>
+          <div class="mock-line"><span class="dot"></span>Push the widget to GitHub</div>
+          <div class="mock-button">Add task</div>
+        </div>
+      </div>
+      <div class="card"><h2>Themes</h2><div class="themes" id="themes"></div></div>
+      <div class="card list">
+        <div class="row"><label>Accent</label><div class="swatches" data-key="accent" data-colors="#0a84ff,#7d7aff,#bf8cf0,#e58fb0,#d9a05b,#4cb782,#8e8e93"></div><input type="color" data-key="accent" title="Any colour"></div>
+        <div class="row"><label>Urgent</label><div class="swatches" data-key="urgent" data-colors="#de7b73,#d98a9d,#d99a6c,#cfa95e,#e5534b"></div><input type="color" data-key="urgent" title="Any colour"></div>
+        <div class="row"><label>Background</label><div class="swatches" data-key="tint" id="tints"></div></div>
+        <div class="row"><label for="restOpacity">Notch opacity</label><input type="range" id="restOpacity" data-unit="%" min="0.2" max="1" step="0.01"><output></output></div>
+        <div class="row"><label for="notchWidth">Notch width</label><input type="range" id="notchWidth" data-unit="px" min="120" max="320" step="2"><output></output></div>
+        <div class="row"><label for="notchHeight">Notch height</label><input type="range" id="notchHeight" data-unit="px" min="10" max="18" step="1"><output></output></div>
+        <div class="row"><label for="radius">Corner roundness</label><input type="range" id="radius" data-unit="px" min="16" max="36" step="1"><output></output></div>
+        <div class="row"><label for="urgentDot">Urgent dot on the notch</label><input type="checkbox" class="switch" id="urgentDot"></div>
+      </div>
+      <button class="plain" id="reset">Reset appearance</button>
+    </section>
+
+    <section data-view="widget" hidden>
+      <div class="card list">
+        <h2>What the open widget shows</h2>
+        <div class="row"><label for="showStats">Task counts</label><input type="checkbox" class="switch" id="showStats"></div>
+        <div class="row"><label for="showWeek">Week chart</label><input type="checkbox" class="switch" id="showWeek"></div>
+        <div class="row"><label for="showTimer">Timer</label><input type="checkbox" class="switch" id="showTimer"></div>
+        <div class="row"><label for="userName">Your name<small>Used in the greeting</small></label><input type="text" id="userName" maxlength="24" placeholder="Optional"></div>
+        <div class="row"><label>Week starts on</label><div class="segmented small" data-choice="weekStart"><button data-value="6">Saturday</button><button data-value="0">Sunday</button><button data-value="1">Monday</button></div></div>
+      </div>
+      <div class="card list">
+        <h2>Timer and reminders</h2>
+        <div class="row"><label>Timer buttons<small>Minutes</small></label><div class="presets" id="presets"><input type="number" min="1" max="600"><input type="number" min="1" max="600"><input type="number" min="1" max="600"><input type="number" min="1" max="600"></div></div>
+        <div class="row"><label>Snooze for</label><div class="segmented small" data-choice="snoozeMinutes"><button data-value="5">5m</button><button data-value="10">10m</button><button data-value="15">15m</button><button data-value="30">30m</button><button data-value="60">1h</button></div></div>
+        <div class="row"><label>Still on time if finished within<small>After the deadline</small></label><div class="segmented small" data-choice="lateGrace"><button data-value="0">0</button><button data-value="15">15m</button><button data-value="60">1h</button><button data-value="1440">1 day</button></div></div>
+        <div class="row"><label for="alertSeconds">Alert stays for</label><input type="range" id="alertSeconds" data-unit="s" min="4" max="30" step="1"><output></output></div>
+        <div class="row"><label for="closeDelay">Closes after you leave</label><input type="range" id="closeDelay" data-unit="ms" min="200" max="3000" step="50"><output></output></div>
+        <div class="row"><label for="chime">Soft chime with alerts</label><input type="checkbox" class="switch" id="chime"></div>
+      </div>
+      <div class="card list">
+        <h2>Daily goals</h2>
+        <div class="row"><label for="goalTasks">Tasks a day</label><input type="range" id="goalTasks" data-unit="" min="1" max="30" step="1"><output></output></div>
+        <div class="row"><label for="goalFocus">Focus a day</label><input type="range" id="goalFocus" data-unit="min" min="5" max="480" step="5"><output></output></div>
+      </div>
+      <button class="plain" id="reset-behaviour">Reset widget settings</button>
+    </section>
+
+    <section data-view="general" hidden>
+      <div class="card list">
+        <div class="row"><label for="startup">Start with Windows</label><input type="checkbox" class="switch" id="startup"></div>
+        <div class="row"><label>Position</label>
+          <div class="segmented small" id="dock">
+            <button data-edge="left">Left</button><button data-edge="top">Top</button><button data-edge="right">Right</button><button data-edge="bottom">Bottom</button>
+          </div>
+        </div>
+        <div class="row"><label>Open the widget</label><span class="quiet"><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd></span></div>
+        <div class="row"><label>Your data<small id="data-dir"></small></label><button class="pill" id="open-data">Open folder</button></div>
+        <div class="row"><label>Export</label><button class="pill" data-export="csv">Tasks as CSV</button><button class="pill" data-export="json">Full backup</button></div>
+        <div class="row"><label>Version</label><span class="quiet" id="version"></span></div>
+      </div>
+      <p class="quiet note">Everything stays on this computer. No account, no network.</p>
+    </section>
+  </main>
+  <div class="tip" id="tip" hidden></div>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
