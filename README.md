@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Lewar</h1>
-<p align="center"><b>Your tasks, on the edge of your screen.</b><br>A tiny task, deadline and timer widget for Windows 11.</p>
+<p align="center"><b>Your tasks, on the edge of your screen.</b><br>A tiny task, deadline, timer and music widget for Windows 11.</p>
 
 <p align="center">
   <a href="https://github.com/Karzhinn/lewar/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows_11-0a84ff?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows 11"></a>
@@ -11,7 +11,7 @@
 <p align="center"><sub>Free and open source · Windows 11, 64-bit · about 134 MB</sub></p>
 
 <p align="center">
-  <img src="docs/demo.gif" width="800" alt="Lewar in action: peek, open, add a task, run a timer, get a deadline alert">
+  <img src="docs/demo.gif" width="800" alt="Lewar in action: peek, open, add a task, run a timer, get a deadline alert, control your music">
 </p>
 
 ## 🔒 Private by design
@@ -24,9 +24,13 @@
 - **Hover to peek, click to open.** Or press `Ctrl+Alt+T`.
 - **Deadlines that tap you on the shoulder**, with Done and Snooze right there.
 - **A focus timer** that drains along the notch while you work.
+- **Now playing:** cover art, play, pause and skip for whatever Windows is playing, on the hover island and in the open widget. It is read on your PC and never saved or sent.
 - **A Control Center** with charts, streaks, on-time history, achievements and themes.
 - **Dock it anywhere:** top, bottom, left or right, on any monitor.
 
+<p align="center">
+  <img src="docs/widget-island.png" width="400" alt="The island on hover, with music controls">
+</p>
 <p align="center">
   <img src="docs/widget-open.png" width="300" alt="The open widget">
   <img src="docs/control-overview.png" width="520" alt="The Control Center overview">
@@ -65,6 +69,7 @@ If you put it in a different folder, switch **Start with Windows** off and on ag
 | Edit a task | Double-click its name |
 | Start a timer | Tap 5, 15, 25 or 45, or type your own minutes and press `Enter` |
 | Move it | Drag it to any edge or monitor |
+| Control music | Hover the notch, or open it. Turn it off under Control Center → Widget |
 | Close it | Move the mouse away, or `Esc` |
 | Open the Control Center | Sliders button, tray icon or Start menu |
 
@@ -84,6 +89,7 @@ npm run pack
 That creates `dist\Lewar\Lewar.exe` and the zip. To hack on it without building, run `npm start`.
 
 - `src/main.js`: window, docking, hover, tray, deadlines, timer, saving
+- `src/media.js`, `src/media.ps1`: reads what is playing and presses its buttons
 - `src/ui/`: the widget
 - `src/dashboard/`: the Control Center
 - `scripts/`: packaging and the logo

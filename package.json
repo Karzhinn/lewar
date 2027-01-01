@@ -1,6 +1,6 @@
 {
   "name": "lewar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A tiny task, reminder and timer widget that docks to the edge of your Windows 11 screen",
   "main": "src/main.js",
   "private": true,

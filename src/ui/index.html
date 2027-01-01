@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
   <title>Lewar</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -16,12 +16,12 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 3h5"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 6v12l10-6zM18 6v12"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 6v12L9 12zM6 6v12"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol>
   </svg>
-
-  <div class="ear" id="ear-left"></div>
-  <div class="ear" id="ear-right"></div>
 
   <div id="shell" class="collapsed">
     <div id="notch-timer"><i></i></div>
@@ -31,7 +31,13 @@
         <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle id="ring-fill" cx="18" cy="18" r="15.5" pathLength="100"/></svg>
         <span id="pill-count">0</span>
       </div>
-      <div class="pill-text"><b id="pill-label">tasks</b><span id="pill-urgent"></span></div>
+      <div class="pill-text"><b id="pill-label"><span id="pill-title">tasks</span></b><span id="pill-urgent"></span></div>
+      <div class="pill-media" id="pill-media" hidden>
+        <img id="pill-art" alt="" hidden>
+        <button class="icon" id="pill-prev" title="Previous"><svg><use href="#i-prev"/></svg></button>
+        <button class="icon" id="pill-toggle" title="Play or pause"><svg><use href="#i-play"/></svg></button>
+        <button class="icon" id="pill-next" title="Next"><svg><use href="#i-next"/></svg></button>
+      </div>
     </div>
 
     <div id="alert">
@@ -72,6 +78,18 @@
         <div class="stat done"><b id="s-week">0</b><span>Done this week</span></div>
       </section>
       <section class="week" id="week"></section>
+
+      <section id="media" hidden>
+        <div class="cover"><svg><use href="#i-note"/></svg><img id="media-art" alt="" hidden></div>
+        <div class="media-text">
+          <b id="media-title" dir="auto"></b>
+          <span id="media-artist" dir="auto"></span>
+          <div class="progress" id="media-progress"><i></i></div>
+        </div>
+        <button class="icon" id="media-prev" title="Previous"><svg><use href="#i-prev"/></svg></button>
+        <button class="icon" id="media-toggle" title="Play or pause"><svg><use href="#i-play"/></svg></button>
+        <button class="icon" id="media-next" title="Next"><svg><use href="#i-next"/></svg></button>
+      </section>
 
       <section id="timer">
         <div id="timer-set">

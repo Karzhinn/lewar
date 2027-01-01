@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, Notification, globalShortcut, powerMonitor, shell, dialog } = require('electron');
+const createMedia = require('./media');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -45,12 +46,12 @@ const EDGES = ['left', 'right', 'top', 'bottom'];
 const TINTS = ['#000000', '#17171a', '#0b1220', '#170f22', '#0c1a14', '#1f0f12'];
 const DEFAULT_LOOK = { accent: '#0a84ff', urgent: '#de7b73', tint: '#000000', restOpacity: 0.62, notchWidth: 200, notchHeight: 12, radius: 30, urgentDot: true };
 const DEFAULT_BEHAVIOUR = {
-  showStats: true, showWeek: true, showTimer: true, weekStart: 1, userName: '',
+  showStats: true, showWeek: true, showTimer: true, showMusic: true, weekStart: 1, userName: '',
   timerPresets: [5, 15, 25, 45], snoozeMinutes: 10, alertSeconds: 6, closeDelay: 450, chime: false,
   goalTasks: 5, goalFocus: 60, lateGrace: 15,
 };
-const WIN = { w: 460, h: 600 };
-const PANEL = { side: { w: 340, h: 540 }, flat: { w: 420, h: 540 } };
+const WIN = { w: 460, h: 670 };
+const PANEL = { side: { w: 340, h: 608 }, flat: { w: 420, h: 608 } };
 const GAP = 10;
 const TOP_GAP = 8;
 const PEEK_GRACE = 220;    // the island lingers briefly so it does not flicker at the border
@@ -135,6 +136,8 @@ function computeLayout() {
     panel: place({ w: Math.min((side ? PANEL.side : PANEL.flat).w, w - 2 * GAP), h: Math.min(PANEL.flat.h, h - 2 * GAP) }),
   };
 }
+
+const media = createMedia(DATA_DIR, (value) => send('media', value));
 
 for (const t of data.tasks) if (t.due === undefined) t.due = t.remindAt || null;
 
@@ -403,6 +406,7 @@ const VALID = {
   showStats: flag,
   showWeek: flag,
   showTimer: flag,
+  showMusic: flag,
   chime: flag,
   weekStart: oneOf([0, 1, 6]),
   userName: (v) => typeof v === 'string' ? v.slice(0, 24) : undefined,
@@ -424,6 +428,7 @@ function changeSettings(patch) {
   send('settings', data.settings);
   saveSoon();
   if (data.settings.notchWidth !== notchWidth || data.settings.notchHeight !== notchHeight) applyLayout();
+  media.set(data.settings.showMusic);
 }
 
 // Titles that start like a formula are quoted so a spreadsheet won't run them.
@@ -518,13 +523,15 @@ app.whenReady().then(() => {
     applyLayout();
     win.showInactive();
     loop();
+    media.set(data.settings.showMusic);
     checkReminders();
     setInterval(checkReminders, 10000);
     if (process.argv.includes('--dashboard') || (firstRun && !process.argv.includes('--startup'))) openDashboard();
   });
   win.on('blur', () => { held = false; });
 
-  ipcMain.handle('init', () => ({ tasks: data.tasks, archive: data.archive, settings: data.settings, timer: data.timer, layout, expanded }));
+  ipcMain.handle('init', () => ({ tasks: data.tasks, archive: data.archive, settings: data.settings, timer: data.timer, media: media.current, layout, expanded }));
+  ipcMain.on('media', (_e, command) => media.command(command));
   ipcMain.on('save-tasks', (_e, tasks) => saveTasks(tasks));
   ipcMain.on('pin', (_e, v) => { data.settings.pinned = !!v; save(); });
   ipcMain.on('dock', (_e, edge) => EDGES.includes(edge) && dock(edge));
@@ -578,5 +585,6 @@ app.whenReady().then(() => {
 
 app.on('will-quit', () => {
   if (saveTimer) save();
+  media.set(false);
   globalShortcut.unregisterAll();
 });

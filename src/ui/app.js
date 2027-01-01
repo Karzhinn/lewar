@@ -83,7 +83,7 @@ function place() {
   if (expanded) r = b === 'top' ? anchored(layout.panel.w, panelHeight()) : layout.panel;
   else if (mode === 'alerting') r = anchored(360, 108);
   else if (mode === 'flashing' && !side) r = anchored(150, 34);
-  else if (mode === 'peek') r = side ? anchored(46, Math.max(124, layout.pill.h)) : anchored(360, 38);
+  else if (mode === 'peek') r = side ? anchored(46, Math.max(media && prefs.showMusic ? 240 : 124, layout.pill.h)) : anchored(media && prefs.showMusic ? 400 : 360, 38);
   Object.assign(shell.style, {
     left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px',
     // at rest the corners touching the screen edge are square, so it reads as part of the edge
@@ -92,11 +92,6 @@ function place() {
   });
   reportShape(r, mode === 'peek' ? layout.pill : null);
   shell.classList.toggle('idle', mode === '');
-  const ears = mode === '' && b === 'top';
-  for (const [id, x] of [['ear-left', r.x - 9], ['ear-right', r.x + r.w]]) {
-    Object.assign($(id).style, { left: x + 'px', top: r.y + 'px' });
-    $(id).classList.toggle('on', ears);
-  }
   shell.classList.toggle('side', side);
   shell.classList.toggle('top', b === 'top');
   for (const m of ['expanded', 'alerting', 'flashing', 'peek']) shell.classList.toggle(m, mode === m);
@@ -147,7 +142,7 @@ function render() {
   $('pill-count').textContent = open.length;
   const next = open.slice().sort(byPriority)[0];
   const soon = open.filter((t) => t.remindAt > Date.now() && t.remindAt - Date.now() <= 36e5).sort((a, b) => a.remindAt - b.remindAt)[0];
-  $('pill-label').textContent = flash || (peek && next ? next.title : `${open.length} ${open.length === 1 ? 'task' : 'tasks'}`);
+  $('pill-title').textContent = flash || (peek && next ? next.title : `${open.length} ${open.length === 1 ? 'task' : 'tasks'}`);
   pillStatus = flash ? '' : urgent.length ? `${urgent.length} urgent`
     : soon ? `in ${Math.ceil((soon.remindAt - Date.now()) / 6e4)}m` : open.length ? 'on track' : 'all clear';
   shell.classList.toggle('soon', !urgent.length && !!soon);
@@ -478,6 +473,37 @@ $('timer-add').addEventListener('click', () => timerSend('add', 1));
 $('timer-cancel').addEventListener('click', () => timerSend('cancel'));
 $('open-dash').addEventListener('click', () => widget.send('dashboard'));
 
+/* ---------- now playing ---------- */
+
+let media = null;
+// Only touches its own card; the list is not rebuilt every second.
+function renderMedia() {
+  const show = !!media && prefs.showMusic;
+  const changed = $('media').hidden === show;
+  $('media').hidden = $('pill-media').hidden = !show;
+  shell.classList.toggle('music', show);
+  if (show) {
+    $('media-title').textContent = media.title;
+    $('media-artist').textContent = media.artist || '';
+    for (const id of ['media-art', 'pill-art']) {
+      const img = $(id);
+      img.hidden = !media.art;
+      if (media.art && img.getAttribute('src') !== media.art) img.src = media.art;
+      if (!media.art) img.removeAttribute('src');
+    }
+    for (const id of ['media-toggle', 'pill-toggle']) $(id).querySelector('use').setAttribute('href', media.playing ? '#i-pause' : '#i-play');
+    $('media-prev').disabled = $('pill-prev').disabled = !media.canPrev;
+    $('media-next').disabled = $('pill-next').disabled = !media.canNext;
+    $('media-progress').hidden = !media.length;
+    $('media-progress').firstElementChild.style.width = media.length ? Math.min(100, (media.position / media.length) * 100) + '%' : '0';
+  }
+  if (changed && (expanded || peek)) place();
+}
+function setMedia(m) { media = m; renderMedia(); }
+for (const [id, command] of [['media-prev', 'prev'], ['media-toggle', 'toggle'], ['media-next', 'next'], ['pill-prev', 'prev'], ['pill-toggle', 'toggle'], ['pill-next', 'next']]) {
+  $(id).addEventListener('click', () => widget.send('media', command));
+}
+
 /* ---------- appearance, set from the Control Center ---------- */
 
 // Black or white, whichever reads better on the chosen accent.
@@ -507,6 +533,7 @@ function applyLook(s) {
   document.querySelector('.stats').hidden = !s.showStats;
   $('week').hidden = !s.showWeek;
   $('timer').hidden = !s.showTimer && !timer;
+  renderMedia();
   style.setProperty('--accent', s.accent);
   style.setProperty('--urgent', s.urgent);
   style.setProperty('--tint', s.tint);
@@ -519,6 +546,7 @@ function applyLook(s) {
 widget.on('peek', (v) => { peek = v; render(); place(); });
 widget.on('alert', setAlert);
 widget.on('timer', setTimer);
+widget.on('media', setMedia);
 widget.on('archive', (a) => { archive = a; render(); });
 widget.on('settings', (s) => { applyLook(s); render(); place(); });
 
@@ -532,6 +560,7 @@ widget.init().then((s) => {
   expanded = s.expanded;
   timer = s.timer;
   archive = s.archive;
+  media = s.media;
   applyLook(s.settings);
   setPinned(s.settings.pinned);
   setLayout(s.layout);
